@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кроссворд · Историческая периодизация системы дополнительного (внешкольного) образования детей</title>
+<style>
+  :root{
+    --cell: clamp(18px, calc((100vw - 90px) / 20), 30px);
+    --ink: #14204a;
+    --line: #2a3560;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background: linear-gradient(135deg,#7b2ff7 0%, #2b7de9 45%, #ff4ecd 100%);
+    background-attachment: fixed;
+    min-height:100vh;
+    padding:26px 12px 70px;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .app{
+    max-width:1180px;
+    margin:0 auto;
+    background: rgba(255,255,255,.96);
+    border-radius: 26px;
+    padding: 26px 28px 44px;
+    box-shadow: 0 26px 70px rgba(23,10,80,.38);
+  }
+
+  /* ---------- Шапка ---------- */
+  header{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+    margin-bottom:22px;padding-bottom:18px;
+    border-bottom:2px dashed #e2e8f8;
+  }
+  h1{
+    font-size: clamp(16px, 2.1vw, 21px);
+    font-weight:800;line-height:1.32;letter-spacing:-.01em;
+    margin:0 0 8px;
+    background: linear-gradient(90deg,#7b2ff7 0%, #2b7de9 50%, #ff4ecd 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:#7b2ff7;
+  }
+  .sub{font-size:13px;color:#5b6b8c;margin:0;line-height:1.5}
+
+  .reset{
+    flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;
+    background: linear-gradient(135deg,#ff6ec4,#7b2ff7);
+    border:none;border-radius:13px;cursor:pointer;color:#fff;
+    box-shadow:0 6px 16px rgba(123,47,247,.4);
+    transition:transform .12s, box-shadow .15s;
+  }
+  .reset:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(123,47,247,.5)}
+  .reset:active{transform:scale(.9)}
+
+  /* ---------- Раскладка ---------- */
+  .layout{display:flex;gap:38px;align-items:flex-start;flex-wrap:wrap}
+
+  .gridbox{
+    flex:0 0 auto;
+    padding:12px;
+    background: linear-gradient(160deg,#eef4ff,#f8f0ff);
+    border:2px solid #dfe7fb;
+    border-radius:18px;
+    box-shadow: inset 0 2px 10px rgba(80,60,180,.06);
+  }
+
+  /* ---------- Сетка ---------- */
+  .grid{display:grid;gap:0}
+  .c{width:var(--cell);height:var(--cell);position:relative}
+
+  .c.on{
+    background:#ffffff;
+    border:1.5px solid var(--line);
+    border-radius:4px;
+    transition:background .12s, border-color .12s, box-shadow .12s;
+  }
+  .c.on.hl{
+    background:#fff2b3;
+    border-color:#e8a400;
+    box-shadow:0 0 0 2px rgba(255,205,60,.35);
+  }
+  .c.on.pop{
+    background:#b7f7c1;
+    border-color:#1fa344;
+  }
+
+  .c input{
+    width:100%;height:100%;
+    border:0;background:transparent;
+    text-align:center;text-transform:uppercase;
+    font-family:inherit;font-weight:800;color:var(--ink);
+    font-size:calc(var(--cell) * .60);
+    padding:0;outline:none;caret-color:transparent;
+  }
+  .c .num{
+    position:absolute;top:0;left:2px;
+    font-size:calc(var(--cell) * .32);
+    line-height:1.15;
+    color:#e8590c;font-weight:800;
+    pointer-events:none;user-select:none;
+  }
+
+  /* ---------- Список определений ---------- */
+  .clues{flex:1 1 340px;min-width:280px}
+  .clues h2{
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#7b2ff7;margin:0 0 10px;
+  }
+  .clues h2::after{
+    content:"";flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,#e2d4ff,transparent);
+  }
+  .clues h2:not(:first-child){margin-top:28px}
+
+  .clue{
+    display:flex;gap:9px;
+    font-size:13.5px;line-height:1.48;
+    padding:6px 0;
+    border-bottom:1px dashed #e5eaf5;
+  }
+  .clue b{
+    flex:0 0 26px;height:21px;
+    font-weight:800;font-size:12px;line-height:21px;text-align:center;
+    color:#fff;border-radius:7px;
+    background:linear-gradient(135deg,#2b7de9,#7b2ff7);
+    margin-top:1px;
+  }
+  .clue span{flex:1}
+  .clue em{color:#8a94ad;font-style:normal}
+  .clue.done span{color:#9aa5b5;text-decoration:line-through}
+  .clue.done b{background:#c7d0e0}
+
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:999}
+
+  @media (max-width:780px){
+    body{padding:14px 8px 60px}
+    .app{padding:18px 16px 34px;border-radius:20px}
+    .layout{gap:26px}
+    .clues{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="app">
+  <header>
+    <div>
+      <h1>Историческая периодизация системы дополнительного (внешкольного) образования детей</h1>
+      <p class="sub">Кроссворд · 18 понятий · прогресс сохраняется автоматически</p>
+    </div>
+    <button class="reset" id="reset" title="Сбросить" aria-label="Сбросить кроссворд">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7"/>
+        <polyline points="3 4 3 10 9 10"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="layout">
+    <div class="gridbox">
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="clues" id="clues"></div>
+  </div>
+</div>
+
+<script>
+/* ============ ДАННЫЕ КРОССВОРДА ============ */
+const WORDS = [
+  {dir:'down',   r:1,  c:10, a:'РАЗВИТИЕ',
+   q:'Процесс перехода системы в качественно новое, более совершенное состояние'},
+  {dir:'across', r:2,  c:10, a:'АНСАМБЛЬ',
+   q:'Коллектив исполнителей (певцов, музыкантов, танцоров), выступающий как единое целое'},
+  {dir:'down',   r:3,  c:0,  a:'КРУЖОК',
+   q:'Самая массовая форма добровольного объединения детей по интересам во внешкольном образовании'},
+  {dir:'across', r:4,  c:2,  a:'СЕКЦИЯ',
+   q:'Объединение детей по определённому виду спорта в школе или клубе'},
+  {dir:'down',   r:4,  c:2,  a:'СМЕНА',
+   q:'Период пребывания детей в лагере; смена поколений'},
+  {dir:'down',   r:5,  c:8,  a:'ГОРН',
+   q:'Духовой инструмент, по сигналу которого пионеры собирались на сбор отряда'},
+  {dir:'across', r:6,  c:10, a:'ТВОРЧЕСТВО',
+   q:'Деятельность, порождающая качественно новое, ранее не существовавшее'},
+  {dir:'across', r:8,  c:0,  a:'КРАЕВЕДЕНИЕ',
+   q:'Изучение природы, истории и культуры родного края — традиционное направление внешкольной работы'},
+  {dir:'down',   r:8,  c:4,  a:'ВОЛОНТЁР',
+   q:'Доброволец, безвозмездно участвующий в общественно полезной деятельности'},
+  {dir:'down',   r:8,  c:6,  a:'ДВОРЕЦ',
+   q:'Крупное многопрофильное учреждение дополнительного образования (… пионеров, … детского творчества)'},
+  {dir:'across', r:10, c:6,  a:'ОБЪЕДИНЕНИЕ',
+   q:'Общее название детского коллектива в учреждении дополнительного образования'},
+  {dir:'down',   r:10, c:10, a:'ДОСУГ',
+   q:'Свободное время, которое ребёнок проводит по своему выбору'},
+  {dir:'down',   r:10, c:12, a:'НАСТАВНИК',
+   q:'Опытный педагог, передающий знания и опыт молодому поколению'},
+  {dir:'across', r:12, c:12, a:'СТАНЦИЯ',
+   q:'Учреждение внешкольного образования (… юных натуралистов, … юных техников)'},
+  {dir:'down',   r:12, c:14, a:'АРТЕК',
+   q:'Всесоюзный пионерский лагерь в Крыму, открытый в 1925 году'},
+  {dir:'across', r:18, c:12, a:'КЛУБ',
+   q:'Объединение детей и взрослых по интересам, место организации досуга'},
+  {dir:'down',   r:18, c:13, a:'ЛАГЕРЬ',
+   q:'Учреждение отдыха и оздоровления детей в каникулярное время'},
+  {dir:'down',   r:18, c:15, a:'БИБЛИОТЕКА',
+   q:'Учреждение, собирающее и предоставляющее книги; центр внешкольного просвещения'}
+];
+
+const STORAGE_KEY = 'cw-vneshkolnoe-v1';
+
+/* ============ ПОСТРОЕНИЕ СЕТКИ ============ */
+const MINR = 1, MAXR = 27, MINC = 0, MAXC = 19;
+const ROWS = MAXR - MINR + 1;
+const COLS = MAXC - MINC + 1;
+
+const cellMap = new Map();   // "r,c" -> {letter, num}
+const words = [];
+
+WORDS.forEach(w => {
+  const coords = [];
+  for (let i = 0; i < w.a.length; i++) {
+    const r = w.r + (w.dir === 'down' ? i : 0);
+    const c = w.c + (w.dir === 'across' ? i : 0);
+    coords.push([r, c]);
+    const key = r + ',' + c;
+    if (!cellMap.has(key)) cellMap.set(key, { letter: w.a[i], num: 0 });
+  }
+  words.push({ ...w, coords, solved: false });
+});
+
+/* нумерация */
+const startKeys = [...new Set(words.map(w => w.r + ',' + w.c))];
+startKeys.sort((a, b) => {
+  const [ar, ac] = a.split(',').map(Number);
+  const [br, bc] = b.split(',').map(Number);
+  return ar - br || ac - bc;
+});
+const numOf = new Map(startKeys.map((k, i) => [k, i + 1]));
+words.forEach(w => { w.num = numOf.get(w.r + ',' + w.c); });
+cellMap.forEach((v, k) => { if (numOf.has(k)) v.num = numOf.get(k); });
+
+/* ============ РЕНДЕР ============ */
+const gridEl = document.getElementById('grid');
+gridEl.style.gridTemplateColumns = `repeat(${COLS}, var(--cell))`;
+
+const inputByKey = new Map();
+const cellElByKey = new Map();
+
+for (let r = MINR; r <= MAXR; r++) {
+  for (let c = MINC; c <= MAXC; c++) {
+    const key = r + ',' + c;
+    const cell = cellMap.get(key);
+    const el = document.createElement('div');
+    el.className = 'c';
+
+    if (cell) {
+      el.classList.add('on');
+
+      if (cell.num) {
+        const n = document.createElement('span');
+        n.className = 'num';
+        n.textContent = cell.num;
+        el.appendChild(n);
+      }
+
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.maxLength = 1;
+      inp.autocomplete = 'off';
+      inp.autocapitalize = 'characters';
+      inp.spellcheck = false;
+      inp.inputMode = 'text';
+      inp.dataset.k = key;
+      el.appendChild(inp);
+      inputByKey.set(key, inp);
+    }
+
+    cellElByKey.set(key, el);
+    gridEl.appendChild(el);
+  }
+}
+
+const inputs = [...inputByKey.values()];
+
+/* ============ СПИСОК ОПРЕДЕЛЕНИЙ ============ */
+const cluesEl = document.getElementById('clues');
+
+function renderClues() {
+  const across = words.filter(w => w.dir === 'across').sort((a, b) => a.num - b.num);
+  const down = words.filter(w => w.dir === 'down').sort((a, b) => a.num - b.num);
+
+  const mk = (list, title) => {
+    const h = document.createElement('h2');
+    h.textContent = title;
+    cluesEl.appendChild(h);
+    list.forEach(w => {
+      const d = document.createElement('div');
+      d.className = 'clue';
+      d.innerHTML = `<b>${w.num}</b><span>${w.q} <em>(${w.a.length})</em></span>`;
+      cluesEl.appendChild(d);
+      w.el = d;
+    });
+  };
+
+  mk(across, 'По горизонтали');
+  mk(down, 'По вертикали');
+}
+renderClues();
+
+function markClue(w) { if (w.el) w.el.classList.add('done'); }
+function unmarkAllClues() { words.forEach(w => w.el && w.el.classList.remove('done')); }
+
+/* ============ ЛОГИКА ВВОДА ============ */
+const norm = s => (s || '').toUpperCase().replace(/Ё/g, 'Е');
+let curDir = 'across';
+let activeKey = null;
+
+function wordsAt(r, c) {
+  return words.filter(w => w.coords.some(([rr, cc]) => rr === r && cc === c));
+}
+
+function highlight(r, c) {
+  document.querySelectorAll('.c.on.hl').forEach(el => el.classList.remove('hl'));
+  const w = words.find(w => w.dir === curDir && w.coords.some(([rr, cc]) => rr === r && cc === c));
+  if (!w) return;
+  w.coords.forEach(([rr, cc]) => {
+    const el = cellElByKey.get(rr + ',' + cc);
+    if (el) el.classList.add('hl');
+  });
+}
+
+function setDirAt(inp, toggle) {
+  const [r, c] = inp.dataset.k.split(',').map(Number);
+  const ws = wordsAt(r, c);
+  if (ws.length === 1) {
+    curDir = ws[0].dir;
+  } else if (ws.length === 2 && toggle) {
+    curDir = curDir === 'across' ? 'down' : 'across';
+  }
+  if (!ws.some(w => w.dir === curDir)) curDir = ws[0].dir;
+  highlight(r, c);
+}
+
+gridEl.addEventListener('focusin', e => {
+  const inp = e.target;
+  if (inp.tagName !== 'INPUT') return;
+  if (activeKey !== inp.dataset.k) {
+    activeKey = inp.dataset.k;
+    setDirAt(inp, false);
+  }
+});
+
+gridEl.addEventListener('pointerdown', e => {
+  const inp = e.target.closest('input');
+  if (!inp) return;
+  if (activeKey === inp.dataset.k) setDirAt(inp, true);
+  activeKey = inp.dataset.k;
+});
+
+function step(inp, delta) {
+  const [r, c] = inp.dataset.k.split(',').map(Number);
+  const w = words.find(w => w.dir === curDir && w.coords.some(([rr, cc]) => rr === r && cc === c));
+  if (!w) return;
+  const i = w.coords.findIndex(([rr, cc]) => rr === r && cc === c);
+  const j = i + delta;
+  if (j >= 0 && j < w.coords.length) {
+    const [nr, nc] = w.coords[j];
+    const t = inputByKey.get(nr + ',' + nc);
+    if (t) t.focus();
+  }
+}
+
+function move(inp, dr, dc) {
+  const [r, c] = inp.dataset.k.split(',').map(Number);
+  const t = inputByKey.get((r + dr) + ',' + (c + dc));
+  if (t) t.focus();
+}
+
+gridEl.addEventListener('input', e => {
+  const inp = e.target;
+  if (inp.tagName !== 'INPUT') return;
+  let v = inp.value.toUpperCase().replace(/[^А-ЯЁ]/g, '');
+  v = v.slice(-1);
+  inp.value = v;
+  save();
+  if (v) {
+    checkWords();
+    step(inp, 1);
+  }
+});
+
+gridEl.addEventListener('keydown', e => {
+  const inp = e.target;
+  if (inp.tagName !== 'INPUT') return;
+  const k = e.key;
+  if (k === 'Backspace') {
+    e.preventDefault();
+    if (inp.value) { inp.value = ''; save(); }
+    else { step(inp, -1); }
+  } else if (k === 'ArrowRight') { e.preventDefault(); move(inp, 0, 1); }
+  else if (k === 'ArrowLeft')  { e.preventDefault(); move(inp, 0, -1); }
+  else if (k === 'ArrowDown')  { e.preventDefault(); move(inp, 1, 0); }
+  else if (k === 'ArrowUp')    { e.preventDefault(); move(inp, -1, 0); }
+  else if (k === ' ')          { e.preventDefault(); }
+});
+
+/* ============ ХРАНИЛИЩЕ ============ */
+function save() {
+  const st = {};
+  inputs.forEach(i => { if (i.value) st[i.dataset.k] = i.value; });
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+}
+
+function restore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const st = JSON.parse(raw);
+    Object.entries(st).forEach(([k, v]) => {
+      const inp = inputByKey.get(k);
+      if (inp) inp.value = v;
+    });
+    words.forEach(w => {
+      const ok = w.coords.every(([r, c]) => {
+        const inp = inputByKey.get(r + ',' + c);
+        return inp && norm(inp.value) === norm(cellMap.get(r + ',' + c).letter);
+      });
+      if (ok) { w.solved = true; markClue(w); }
+    });
+    allDone = words.every(w => w.solved);
+  } catch (e) {}
+}
+
+/* ============ ПРОВЕРКА ============ */
+let allDone = false;
+
+function checkWords() {
+  words.forEach(w => {
+    if (w.solved) return;
+    const ok = w.coords.every(([r, c]) => {
+      const inp = inputByKey.get(r + ',' + c);
+      return inp && norm(inp.value) === norm(cellMap.get(r + ',' + c).letter);
+    });
+    if (ok) {
+      w.solved = true;
+      markClue(w);
+      celebrate(w);
+    }
+  });
+  if (!allDone && words.every(w => w.solved)) {
+    allDone = true;
+    setTimeout(finale, 350);
+  }
+}
+
+/* ============ ФЕЙЕРВЕРК ============ */
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let rafId = null;
+
+function sizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr;
+  canvas.height = innerHeight * dpr;
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+sizeCanvas();
+addEventListener('resize', sizeCanvas);
+
+function burst(x, y, n) {
+  n = n || 46;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = Math.random() * 3.8 + 1.1;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 1,
+      decay: 0.008 + Math.random() * 0.013,
+      hue: Math.random() * 360,
+      r: 1.5 + Math.random() * 1.9
+    });
+  }
+  if (!rafId) rafId = requestAnimationFrame(tick);
+}
+
+function tick() {
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.045;
+    p.vx *= 0.985;
+    p.vy *= 0.985;
+    p.life -= p.decay;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = `hsl(${p.hue},95%,62%)`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (particles.length) {
+    rafId = requestAnimationFrame(tick);
+  } else {
+    rafId = null;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+}
+
+function celebrate(w) {
+  const mid = w.coords[Math.floor(w.coords.length / 2)];
+  const inp = inputByKey.get(mid[0] + ',' + mid[1]);
+  if (!inp) return;
+  const rect = inp.getBoundingClientRect();
+  burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 48);
+
+  w.coords.forEach(([r, c]) => {
+    const el = cellElByKey.get(r + ',' + c);
+    if (!el) return;
+    el.classList.add('pop');
+    setTimeout(() => el.classList.remove('pop'), 420);
+  });
+}
+
+function finale() {
+  const pts = [
+    [innerWidth * 0.22, innerHeight * 0.30],
+    [innerWidth * 0.50, innerHeight * 0.20],
+    [innerWidth * 0.78, innerHeight * 0.32],
+    [innerWidth * 0.35, innerHeight * 0.55],
+    [innerWidth * 0.66, innerHeight * 0.58]
+  ];
+  pts.forEach(([x, y], i) => setTimeout(() => burst(x, y, 70), i * 220));
+}
+
+/* ============ СБРОС ============ */
+document.getElementById('reset').addEventListener('click', () => {
+  inputs.forEach(i => { i.value = ''; });
+  words.forEach(w => w.solved = false);
+  unmarkAllClues();
+  allDone = false;
+  particles = [];
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  const first = inputByKey.get('8,0');
+  if (first) first.focus();
+});
+
+/* ============ СТАРТ ============ */
+restore();
+</script>
+</body>
+</html>
